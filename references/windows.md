@@ -15,6 +15,15 @@ Get-NetIPConfiguration | Format-Table -AutoSize
 
 Capture the hotspot SSID from `netsh wlan show interfaces`. For iPhone/Android hotspots, the default gateway varies; do not assume the macOS `172.20.10.1` pattern.
 
+## Decision Notes
+
+Windows has useful built-in pieces, but they are partial:
+
+- `powercfg /requests` and sleep settings can show or prevent laptop sleep.
+- Wi-Fi adapter power management can affect idle disconnects, but changing device settings may require admin approval.
+- `netsh wlan connect` can rejoin a saved SSID, but it cannot force the phone to keep broadcasting a hotspot.
+- If the phone-side hotspot policy still wins, prefer USB tethering over increasingly aggressive background tasks.
+
 ## Low-risk Client Script Pattern
 
 Prefer a plain `.ps1` stored under the user's profile, run by a user-level Scheduled Task. Avoid encoded commands, downloaded code, hidden EXEs, registry Run keys, or "run with highest privileges" unless explicitly needed.

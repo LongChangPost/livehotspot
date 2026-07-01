@@ -17,6 +17,15 @@ Identify the active hotspot connection name:
 nmcli -t -f NAME,DEVICE,TYPE con show --active
 ```
 
+## Decision Notes
+
+Linux has several possible failure layers:
+
+- Desktop/session sleep can suspend long-running work; use `systemd-inhibit` narrowly.
+- NetworkManager Wi-Fi powersave can contribute to idle drops; inspect before changing global config.
+- `nmcli con up` can reconnect a known profile, but it cannot force the phone to keep broadcasting.
+- If Wi-Fi hotspot policy remains unstable, prefer USB tethering over broad `/etc` changes.
+
 ## Script Pattern
 
 Store as `~/.local/share/livehotspot/keepalive.sh`:

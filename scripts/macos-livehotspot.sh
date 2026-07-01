@@ -16,6 +16,8 @@ HOTSPOT_SSIDS="${LEO_HOTSPOT_SSIDS:-}"
 INTERVAL_HOTSPOT="${LEO_HOTSPOT_INTERVAL:-10}"
 INTERVAL_OTHER="${LEO_HOTSPOT_IDLE_INTERVAL:-10}"
 RECONNECT_MIN_INTERVAL="${LEO_HOTSPOT_RECONNECT_MIN_INTERVAL:-30}"
+PREVENT_SLEEP_MODE="${LEO_LIVEHOTSPOT_PREVENT_SLEEP:-auto}"
+HOTSPOT_GRACE_SECONDS="${LEO_LIVEHOTSPOT_GRACE_SECONDS:-300}"
 RUN_ONCE=0
 
 if [[ "${1:-}" == "--once" ]]; then
@@ -43,6 +45,7 @@ log() {
 
 CAFFEINATE_PID=""
 LAST_RECONNECT_TS=0
+LAST_HOTSPOT_TS=0
 PROBE_FAILS=0
 
 cleanup() {
@@ -61,6 +64,48 @@ start_caffeinate() {
   /usr/bin/caffeinate -ims -w $$ &
   CAFFEINATE_PID="$!"
   log "started caffeinate pid=${CAFFEINATE_PID}"
+}
+
+stop_caffeinate() {
+  if [[ -n "${CAFFEINATE_PID}" ]] && /bin/kill -0 "${CAFFEINATE_PID}" 2>/dev/null; then
+    /bin/kill "${CAFFEINATE_PID}" 2>/dev/null || true
+    log "stopped caffeinate pid=${CAFFEINATE_PID}"
+  fi
+  CAFFEINATE_PID=""
+}
+
+manage_sleep_assertion() {
+  local on_hotspot="$1"
+  local now
+
+  now="$(/bin/date +%s)"
+  if [[ "${on_hotspot}" -eq 1 ]]; then
+    LAST_HOTSPOT_TS="${now}"
+  fi
+
+  case "${PREVENT_SLEEP_MODE}" in
+    always)
+      start_caffeinate
+      ;;
+    never)
+      stop_caffeinate
+      ;;
+    hotspot)
+      if [[ "${on_hotspot}" -eq 1 ]]; then
+        start_caffeinate
+      else
+        stop_caffeinate
+      fi
+      ;;
+    auto|*)
+      if [[ "${on_hotspot}" -eq 1 ]] || \
+        (( LAST_HOTSPOT_TS > 0 && now - LAST_HOTSPOT_TS <= HOTSPOT_GRACE_SECONDS )); then
+        start_caffeinate
+      else
+        stop_caffeinate
+      fi
+      ;;
+  esac
 }
 
 default_route_field() {
@@ -186,19 +231,18 @@ attempt_reconnect() {
 
 last_mode=""
 
-log "started"
-start_caffeinate
+log "started mode=${PREVENT_SLEEP_MODE} grace=${HOTSPOT_GRACE_SECONDS}s"
 
 while true; do
   IFS="|" read -r iface gateway address <<< "$(current_state)"
 
   if is_mobile_hotspot "${gateway}" "${address}"; then
+    manage_sleep_assertion 1
+
     if [[ "${last_mode}" != "hotspot" ]]; then
       log "mobile hotspot detected iface=${iface} gateway=${gateway} address=${address}"
       last_mode="hotspot"
     fi
-
-    start_caffeinate
 
     if ! touch_network "${gateway}"; then
       PROBE_FAILS=$((PROBE_FAILS + 1))
@@ -213,14 +257,17 @@ while true; do
     [[ "${RUN_ONCE}" -eq 1 ]] && break
     /bin/sleep "${INTERVAL_HOTSPOT}"
   else
+    manage_sleep_assertion 0
+
     if [[ "${last_mode}" != "other" ]]; then
       log "not on configured hotspot iface=${iface:-none} gateway=${gateway:-none} address=${address:-none}"
       last_mode="other"
     fi
 
+    [[ "${RUN_ONCE}" -eq 1 ]] && break
+
     attempt_reconnect "not_on_hotspot"
 
-    [[ "${RUN_ONCE}" -eq 1 ]] && break
     /bin/sleep "${INTERVAL_OTHER}"
   fi
 done

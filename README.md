@@ -4,6 +4,19 @@ LiveHotspot is an agent skill/runbook for keeping laptop phone hotspots alive du
 
 It focuses on the client-side case: a laptop connected to an iPhone or Android phone hotspot. Many public "hotspot keepalive" tools solve the opposite problem, where a Windows laptop is hosting a hotspot for other devices.
 
+## Why This Exists
+
+Laptops already have sleep and Wi-Fi power settings, but those settings do not fully control a phone hotspot. Hotspot drops usually come from four layers:
+
+1. Phone hotspot host policy: the phone may stop advertising or de-prioritize an idle hotspot to save battery, data, or reduce exposure.
+2. Laptop sleep policy: the laptop may idle sleep or suspend network activity during long-running work.
+3. Wi-Fi power policy: the adapter or OS Wi-Fi stack may enter power-save behavior.
+4. Reconnect policy: after a drop, the OS may not automatically rejoin an Instant Hotspot or saved phone SSID.
+
+LiveHotspot does not claim to replace OS features. It gives an agent a low-risk runbook that stitches together inspection, sleep inhibition, lightweight traffic, reconnect attempts, verification, and rollback.
+
+For the most reliable transport, use USB tethering. LiveHotspot is for the more convenient Wi-Fi hotspot path.
+
 ## Use With An Agent
 
 Send this to a local agent:
@@ -21,7 +34,7 @@ For a weaker agent, send the full copy-paste prompt in:
 - Detects macOS, Windows, or Linux before acting.
 - Reads current network and power state before changing anything.
 - Uses transparent user-level mechanisms:
-  - macOS: zsh script, user LaunchAgent, `caffeinate`, lightweight network probes, reconnect attempts.
+  - macOS: zsh script, user LaunchAgent, adaptive `caffeinate`, lightweight network probes, reconnect attempts.
   - Windows: plain PowerShell script, current-user Task Scheduler, `netsh wlan connect`, lightweight network probes.
   - Linux: bash script, NetworkManager/`nmcli`, user systemd service, `systemd-inhibit`, lightweight network probes.
 - Avoids antivirus-hostile patterns such as encoded PowerShell, downloaded binaries, hidden persistence, credential access, or global system changes.
@@ -52,6 +65,19 @@ LiveHotspot，中文可以叫「活热点」。
 
 默认场景是「笔记本连手机热点」。这和很多 GitHub 上的「Windows 电脑自己开热点给别人用」不是一回事。
 
+## 为什么系统自带功能不够
+
+笔记本自己确实有防睡眠、网卡省电、自动重连等功能，但手机热点断连不是单点问题，通常有四层：
+
+1. 手机热点端：手机为了省电、省流量或降低暴露面，会把空闲热点降权或关掉。
+2. 笔记本睡眠端：电脑自己 idle sleep、disk sleep 或暂停网络活动。
+3. Wi-Fi 省电端：网卡或系统 Wi-Fi 栈进入省电状态。
+4. 自动重连端：断开以后，系统不一定会自动重连 Instant Hotspot 或已保存的手机热点。
+
+LiveHotspot 不是替代系统功能的一键神器。它是给 agent 用的低侵入 runbook：先诊断，再组合防睡眠、轻量流量、掉线重连、验证和回滚。
+
+最可靠的最终方案仍然是 USB tethering。LiveHotspot 解决的是更方便但更容易断的 Wi-Fi 手机热点路径。
+
 ## 给 Agent 发送这一句
 
 ```text
@@ -66,7 +92,7 @@ LiveHotspot，中文可以叫「活热点」。
 
 - 先识别当前系统：macOS / Windows / Linux。
 - 先读取当前默认网关、Wi-Fi 接口、SSID/IP、电源睡眠状态和已有后台服务。
-- macOS 走 zsh + LaunchAgent + `caffeinate` + 轻量网络探测 + 掉线重连。
+- macOS 走 zsh + LaunchAgent + 自适应 `caffeinate` + 轻量网络探测 + 掉线重连。
 - Windows 走 PowerShell 明文脚本 + 当前用户 Task Scheduler + `netsh wlan connect`。
 - Linux 走 bash + NetworkManager/`nmcli` + systemd user service + `systemd-inhibit`。
 - 不下载陌生二进制，不用 `curl | sh`，不用 base64/EncodedCommand，不读取 cookie/session/密码，不碰凭据。

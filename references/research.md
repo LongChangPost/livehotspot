@@ -14,10 +14,20 @@ Checked public web/GitHub on 2026-07-01.
 ## Design Implications
 
 - A useful Codex skill should not be a single opaque binary. It should diagnose OS/network state, then generate/install the smallest transparent native script for that system.
+- The demand is real but niche: ordinary browsing usually generates enough activity, while long-running AI agents, SSH sessions, and background downloads can look idle from the phone hotspot's perspective.
+- Built-in laptop settings only cover part of the problem. Sleep inhibitors, Wi-Fi power settings, and reconnect profiles cannot fully control phone-side hotspot idle behavior.
 - Keep client-mode and host-mode separate. Many "hotspot keepalive" repos mean "keep Windows laptop hotspot on", while this skill's default is "keep laptop connected to phone hotspot".
 - Prefer user-level launchd, Task Scheduler, or systemd user services.
 - Avoid AV-hostile patterns: `-EncodedCommand`, downloaded payloads, base64, hidden windows, registry Run persistence, privilege escalation, compiled unknown binaries, or credential access.
 - Always provide uninstall commands and visible verification.
+- Prefer USB tethering as the reliability fallback when Wi-Fi hotspot policy remains unstable.
+
+## Pain Model
+
+1. Phone hotspot host policy: the phone may stop advertising or de-prioritize idle hotspot connections for battery/data/security reasons.
+2. Laptop sleep policy: the laptop may idle sleep, disk sleep, or pause network activity.
+3. Wi-Fi power policy: the adapter or OS Wi-Fi stack may enter power saving.
+4. Reconnect policy: after a drop, the OS may not rejoin an Instant Hotspot or saved SSID automatically.
 
 ## Validation Status
 
@@ -27,6 +37,11 @@ Checked public web/GitHub on 2026-07-01.
 
 ## Source Pointers
 
+- https://support.apple.com/en-us/119837
+- https://support.google.com/android/answer/14993633
+- https://support.microsoft.com/en-us/windows/experience/connectivity-networking/fix-wi-fi-connection-issues-in-windows
+- https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options
+- https://documentation.ubuntu.com/core/explanation/system-snaps/network-manager/how-to-guides/configure-the-snap/wifi-powersave/
 - https://github.com/markusdr/fix-apple-hotspot
 - https://gist.github.com/primaryobjects/ce8c7173ff9c6a453cda336aa2e3ff5c
 - https://github.com/ashvin-bhuttoo/PersistentHotspot

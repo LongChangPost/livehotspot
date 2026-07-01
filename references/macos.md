@@ -76,6 +76,24 @@ For Android/custom hotspots, set environment variables in the plist:
 </dict>
 ```
 
+Optional sleep behavior:
+
+```xml
+<key>LEO_LIVEHOTSPOT_PREVENT_SLEEP</key>
+<string>auto</string>
+<key>LEO_LIVEHOTSPOT_GRACE_SECONDS</key>
+<string>300</string>
+```
+
+Modes:
+
+- `auto` (default): prevent sleep while on the configured hotspot and for a short reconnect grace period after it drops.
+- `hotspot`: prevent sleep only while route/IP match the configured hotspot.
+- `always`: prevent sleep for as long as the service runs.
+- `never`: do not use `caffeinate`; only send probes and reconnect.
+
+Prefer `auto` for laptops on battery. Use `always` only when the user explicitly wants aggressive long-running work protection.
+
 ## Verify
 
 ```bash

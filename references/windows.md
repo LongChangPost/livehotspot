@@ -23,6 +23,7 @@ Windows has useful built-in pieces, but they are partial:
 - Wi-Fi adapter power management can affect idle disconnects, but changing device settings may require admin approval.
 - `netsh wlan connect` can rejoin a saved SSID, but it cannot force the phone to keep broadcasting a hotspot.
 - If the phone-side hotspot policy still wins, prefer USB tethering over increasingly aggressive background tasks.
+- If an agent already makes real network calls every few minutes and the laptop does not sleep, do not install a Scheduled Task just for optics.
 
 ## Low-risk Client Script Pattern
 
@@ -33,7 +34,7 @@ Template:
 ```powershell
 param(
   [string]$Ssid = "",
-  [int]$IntervalSeconds = 10,
+  [int]$IntervalSeconds = 60,
   [string]$ProbeUrl = "https://www.msftconnecttest.com/connecttest.txt"
 )
 

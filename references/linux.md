@@ -25,6 +25,7 @@ Linux has several possible failure layers:
 - NetworkManager Wi-Fi powersave can contribute to idle drops; inspect before changing global config.
 - `nmcli con up` can reconnect a known profile, but it cannot force the phone to keep broadcasting.
 - If Wi-Fi hotspot policy remains unstable, prefer USB tethering over broad `/etc` changes.
+- If an agent already makes real network calls every few minutes and the laptop does not sleep, a systemd user service may be unnecessary.
 
 ## Script Pattern
 
@@ -35,7 +36,7 @@ Store as `~/.local/share/livehotspot/keepalive.sh`:
 set -u
 
 CONNECTION="${MOBILE_HOTSPOT_CONNECTION:-}"
-INTERVAL="${MOBILE_HOTSPOT_INTERVAL:-10}"
+INTERVAL="${MOBILE_HOTSPOT_INTERVAL:-60}"
 PROBE_URL="${MOBILE_HOTSPOT_PROBE_URL:-https://connectivitycheck.gstatic.com/generate_204}"
 LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/livehotspot"
 LOG_FILE="$LOG_DIR/keepalive.log"

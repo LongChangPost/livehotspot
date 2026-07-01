@@ -14,6 +14,18 @@ pmset -g assertions | sed -n '1,120p'
 
 iPhone Personal Hotspot often routes through `172.20.10.1` and assigns `172.20.10.x`. Instant Hotspot may still say "not associated with an AirPort network"; trust route/IP evidence over SSID display.
 
+## Minimal Heartbeat First
+
+If the laptop already stays awake and the agent already performs real network work every few minutes, a full LaunchAgent may be unnecessary. For pure idle-timeout cases, the useful primitive is a small heartbeat to the current gateway or a tiny connectivity-check URL.
+
+The bundled script defaults to:
+
+- `LEO_HOTSPOT_INTERVAL=60` while on the configured hotspot.
+- `LEO_HOTSPOT_IDLE_INTERVAL=30` while looking for/reconnecting to the configured hotspot.
+- `LEO_HOTSPOT_RECONNECT_MIN_INTERVAL=60` to avoid reconnect spam.
+
+Use `LEO_HOTSPOT_INTERVAL=10` only as aggressive mode after the 60-second default still drops.
+
 ## Install Pattern
 
 Use an ASCII path for launchd targets. Non-ASCII workspace paths can be mangled by launchd on some systems.

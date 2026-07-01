@@ -1,0 +1,4 @@
+interface:
+  display_name: "LiveHotspot"
+  short_description: "Agent runbook for hotspot keepalive"
+  default_prompt: "Use $livehotspot to give me a copy-paste prompt or install a low-risk laptop phone-hotspot keepalive fix."
